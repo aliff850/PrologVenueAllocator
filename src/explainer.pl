@@ -8,25 +8,24 @@
 %   - Show why the other plans were not selected
 %   - List the assumptions made by the system
 %   - Show which conditions and preferences were considered
-%   - Explain what happens when the selected plan fails
 %
 % Shared Term Format:
 %   explanation(Summary, Comparisons, Assumptions, Constraints)
 % =============================================================================
 
- % Explain the selected plan and compare it with other plans.
- % explain_selection(+Decision, +BestPlan, +OtherPlans, -Explanation)
+% Explain the selected plan and compare it with other plans.
  
- explain_selection(decision(_Status, _Req, NLP_Assumptions, _Issues), BestPlan, OtherPlans,
+ explain_selection(decision(_Status, Request, NLP_Assumptions, _Issues), BestPlan, OtherPlans,
             explanation(Summary, Comparisons, AllAssumptions, Constraints)) :-
 
-            % Explain why this plan was selected
+            % Get the venue name from the winning plan
+            BestPlan = plan(BestVenueId, _, _, _, _),
             format(atom(Summary),
-                'Plan ~w was selected because it has a good low balance of low risk (54% capacity used) and setup',
-                [BestPlan]),
+                'Plan ~w was selected because it provides the best balance of low risk and a reasonable setup time.',
+                [BestVenueId]),
 
-            % Give reasons for the other plans
-            generate_comparisons(OtherPlans, Comparisons),
+            % Check why the other plans failed
+            generate_comparisons(OtherPlans, Request, Comparisons),
 
             % Combine NLP assumptions with Planning assumptions
             Planning_Assumptions = [
@@ -36,7 +35,7 @@
 
             append(NLP_Assumptions, Planning_Assumptions, AllAssumptions),
 
-            % Conditions that the venue must meet
+            % List the hard rules the venue must meet
             Constraints = [
                 'The venue must have enough seats for everyone',
                 'The venue must be available on the requested day and time',
@@ -45,20 +44,16 @@
             ].
 
 % Give a reason for each plan that was not selected.
+generate_comparisons([], _, []).
+generate_comparisons([Plan | Rest], Request, [Reason | RestReasons]) :-
+    Plan = plan(VenueId, _, _, _, _),
+    
+    ( rejection_reasons(Request, VenueId, Reasons) ->   
+        format(atom(Reason), 'Plan ~w was not selected because: ~w.', [VenueId, Reasons])
+        ; % If it passed the hard rules, it lost on ranking
+        format(atom(Reason), 'Plan ~w was not selected because it had a lower ranking 
+        (e.g., crowding issues or longer setup time).', [VenueId])
+    ),
 
-generate_comparisons([], []).
-generate_comparisons([Plan | Rest], [Reason | RestReasons]) :-
-    % Explain why the plan was not chosen
-    format(atom(Reason), 'Plan ~w was not selected because it may have crowding issues or take too long to prepare.', 
-        [Plan]),
+    generate_comparisons(Rest, Request, RestReasons).
 
-    generate_comparisons(Rest, RestReasons).
-
-% Explain what happens if the selected plan fails.
-% Part E: Failure Scenario Explanation
-
-explain_failure(PlanAFailed, PlanBSelected, Explanation) :-
-
-    format(atom(Explanation),
-        'Plan A (~w) could not be used, so the system selected Plan B (~w) as another option based on its risk and cost.',
-        [PlanAFailed, PlanBSelected]).
