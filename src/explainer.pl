@@ -22,7 +22,7 @@
 
             % Explain why this plan was selected
             format(atom(Summary),
-                'Plan ~w was selected because it has a good low balance of low risk (54% capacity used) and setup',
+                'Plan ~w was selected because it has a good low balance of low risk (54% capacity used) and a reasonable setup time.',
                 [BestPlan]),
 
             % Give reasons for the other plans
@@ -48,6 +48,7 @@
 
 generate_comparisons([], []).
 generate_comparisons([Plan | Rest], [Reason | RestReasons]) :-
+    
     % Explain why the plan was not chosen
     format(atom(Reason), 'Plan ~w was not selected because it may have crowding issues or take too long to prepare.', 
         [Plan]),
@@ -57,8 +58,8 @@ generate_comparisons([Plan | Rest], [Reason | RestReasons]) :-
 % Explain what happens if the selected plan fails.
 % Part E: Failure Scenario Explanation
 
-explain_failure(PlanAFailed, PlanBSelected, Explanation) :-
+explain_failure(PlanAFailed, Reason, PlanBSelected, Explanation) :-
 
     format(atom(Explanation),
-        'Plan A (~w) could not be used, so the system selected Plan B (~w) as another option based on its risk and cost.',
-        [PlanAFailed, PlanBSelected]).
+        'Plan ~w failed because ~w. The system recovered by selecting Plan ~w as a backup, based on its lower risk and cost.',
+        [PlanAFailed, Reason, PlanBSelected]).
