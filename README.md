@@ -56,11 +56,11 @@ flowchart LR
 ### MSU Venues (`venue/7`)
 | Venue ID | Name | Recognized Aliases | Location | Access Level | Max Capacity | Equipment |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| `chancellor_hall` | Chancellor Hall | `chancellor hall`, `auditorium` | Block A, Level 1 | `public` | 500 | `projector`, `pa_system`, `stage`, `wifi`, `wheelchair_accessible` |
-| `lecture_theatre_1` | Lecture Theatre 1 | `lecture theatre 1`, `lt1` | Block B, Level 2 | `student` | 120 | `projector`, `whiteboard`, `microphone`, `wifi` |
-| `computer_lab_a` | Computer Lab A | `computer lab a`, `lab a` | Block C, Level 3 | `student` | 45 | `pcs`, `projector`, `whiteboard`, `wifi` |
-| `senate_boardroom` | Senate Boardroom | `senate boardroom`, `boardroom` | Admin Block, Level 5 | `lecturer_only` | 30 | `video_conferencing`, `projector`, `wifi` |
-| `seminar_room_2` | Seminar Room 2 | `seminar room 2`, `sr2` | Block B, Level 4 | `student` | 70 | `projector`, `whiteboard`, `wifi` |
+| `chancellor_hall` | Chancellor's Hall | `chancellor hall`, `chancellors hall`, `auditorium` | Science Tower, Level 3 | `public` | 500 | `projector`, `pa_system`, `stage`, `wifi`, `wheelchair_accessible` |
+| `lecture_theatre_1` | Theatre 1 (Lecture Theatre 1) | `lecture theatre 1`, `theatre 1`, `lt1` | Management Tower, Level 3 | `student` | 120 | `projector`, `whiteboard`, `microphone`, `wifi` |
+| `computer_lab_a` | General Computer Lab (S06) | `computer lab a`, `general computer lab`, `computer lab`, `lab a` | Science Tower, Level 6 | `student` | 45 | `pcs`, `projector`, `whiteboard`, `wifi` |
+| `senate_boardroom` | Executive Meeting Room (M15) | `senate boardroom`, `boardroom`, `executive meeting room`, `meeting room` | Management Tower, Level 15 | `lecturer_only` | 36 | `video_conferencing`, `projector`, `wifi` |
+| `seminar_room_2` | Seminar / Classroom (M08) | `seminar room 2`, `seminar classroom`, `sr2` | Management Tower, Level 8 | `student` | 70 | `projector`, `whiteboard`, `wifi` |
 
 ### Other KB Facts & Rules
 - **Access Control (`access_allowed/2`):** `public` (everyone), `student` (students/lecturers/staff/management), `lecturer_only` (lecturers/staff/management — students prohibited), `management_only` (management only).
@@ -115,36 +115,66 @@ swipl -q -g "consult('src/main.pl'), run_pipeline('Need a room with projector fo
 ## Tech Stack & Repository Structure
 
 - **Backend / Reasoning:** SWI-Prolog (`swipl`) + built-in HTTP server (`library(http/http_server)`)
-- **Frontend:** HTML / CSS / JavaScript (`ui/`)
-- **Submission Note:** We develop modularly in `src/` for clean GitHub collaboration, then merge everything into a **single `.pl` file** using `scripts/bundle.py` for final submission.
+- **Frontend:** HTML / CSS / JavaScript (`ui/`) with automatic client-side **Demo Mode** fallback
+- **Campus Navigation:** Embedded **Navee** indoor campus map (`https://navee.hifaisal.com/`) routing from **University Square** (`Floor_02`, `225, 75`) to the allocated venue
+- **Submission Note:** Developed modularly in `src/` for collaboration, with `scripts/bundle.py` to merge into a single `.pl` file for final submission.
 
 ```text
-IntelligentSystemA2/
+PrologVenueAllocator/
 ├── README.md
 ├── src/
 │   ├── main.pl         # [Implemented] Entry point (loads all modules & runs 8-stage pipeline)
-│   ├── kb.pl           # [Implemented] MSU venues, access rules, availability & domain lexicon
+│   ├── kb.pl           # [Implemented] MSU venues, access rules, availability, lexicon & Navee coords
 │   ├── nlp.pl          # [Implemented] NLP processing, intent detection, info extraction & KB match
 │   ├── decision.pl     # [Placeholder] Validation, default assumptions & failure checks
-│   ├── planner.pl      # [Placeholder] Goal definition, action models, plan generation & selection
-│   ├── explainer.pl    # [Placeholder] Plan justification, assumptions & contrastive explanations
-│   └── server.pl       # [Placeholder] SWI-Prolog HTTP server & JSON API for ui/
+│   ├── planner.pl      # [Implemented] Goal definition, STRIPS actions, BFS planner & recovery
+│   ├── explainer.pl    # [Implemented] Plan justification, assumptions & contrastive explanations
+│   └── server.pl       # [Implemented] SWI-Prolog HTTP server & JSON API for ui/
+├── tests/
+│   └── test_planner.pl # [Implemented] Automated test suite for planning & failure recovery
 ├── scripts/
 │   └── bundle.py       # [Placeholder] Combines src/*.pl into one .pl file for submission
-└── ui/                 # Web interface (HTML / CSS / JS)
+└── ui/                 # [Implemented] Web interface (HTML / CSS / JS + MSU logo)
+    ├── index.html
+    ├── styles.css
+    ├── app.js
+    └── assets/msu-logo.png
 ```
 
 ---
 
-## Quick Start & Collaboration
+## How to Run the Project
 
-1. **Install SWI-Prolog** (`swipl`) and clone the repo.
-2. **Create a branch** for your module (e.g., `feat/decision`, `feat/planner`, `feat/explainer`, `feat/ui`).
-3. **Load locally in SWI-Prolog:**
-   ```bash
-   swipl src/main.pl
-   ```
-4. **Bundle into a single `.pl` file before submission:**
-   ```bash
-   python scripts/bundle.py
-   ```
+### 1. Run with SWI-Prolog (Live Backend + Web UI)
+Requires [SWI-Prolog](https://www.swi-prolog.org/) (`swipl`). From the project root:
+
+```powershell
+swipl -s src/main.pl -g "start_server(8080)."
+```
+
+Open **http://localhost:8080** in your browser. The header status badge will show **Prolog Live**.
+
+### 2. Run Web UI Only (Demo Mode, No SWI-Prolog Required)
+If `swipl` is not installed, serve `ui/` with any static HTTP server (such as Python):
+
+```powershell
+python -m http.server 8080 --directory ui
+```
+
+Open **http://localhost:8080**. When `/api/health` is unreachable, the UI automatically runs in **Demo Mode** using an in-browser mirror of the Prolog knowledge base, planner, and explainer.
+
+### 3. Run the Automated Prolog Test Suite
+```powershell
+swipl -q -g run_demo -t halt tests/test_planner.pl
+```
+
+### 4. HTTP API Endpoints (`src/server.pl`)
+- `GET /` — Serves the static frontend from `ui/`
+- `GET /api/health` — Backend connectivity check (`{ "status": "ok", "backend": "swi_prolog", "venue_count": 5 }`)
+- `GET /api/venues` — Returns the Navee origin (`University Square`) and all MSU venues with availability & coordinates
+- `POST /api/plan` — Accepts `{ "text": "...", "faults": [...] }` and returns the full 8-stage pipeline JSON (`request`, `kb_match`, `decision`, `goal`, `best_plan`, `other_plans`, `explanation`, `recovery`)
+
+### 5. Bundle for Submission
+```powershell
+python scripts/bundle.py
+```

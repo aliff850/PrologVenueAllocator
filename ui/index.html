@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSU Smart Venue Allocator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img
+          src="assets/msu-logo.png"
+          alt="Management &amp; Science University"
+          class="brand-logo"
+          width="118"
+          height="44"
+        />
+        <span class="brand-divider" aria-hidden="true"></span>
+        <div class="brand-title">
+          <h1>Smart Venue Allocator</h1>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="toggleKbBtn" class="btn btn-outline btn-sm" type="button" aria-expanded="false" aria-controls="kbDrawer">
+          Venue Directory
+        </button>
+        <div id="backendBadge" class="status-badge status-checking" role="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="backendBadgeText">Checking Prolog…</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Collapsible Venue Knowledge Base -->
+    <section id="kbDrawer" class="surface kb-drawer hidden" aria-label="MSU Venue Knowledge Base">
+      <div class="section-head">
+        <h2>MSU Venue Knowledge Base</h2>
+        <button id="closeKbBtn" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <div id="kbTableContainer" class="table-wrap"></div>
+    </section>
+
+    <!-- Primary Prompt Surface -->
+    <section class="surface composer">
+      <form id="requestForm" class="request-form">
+        <label for="requestInput" class="composer-label">Describe your venue request</label>
+        <div class="composer-row">
+          <textarea
+            id="requestInput"
+            rows="2"
+            placeholder="e.g. Need a venue for 65 people with a projector on Monday morning"
+            required
+          ></textarea>
+        </div>
+        <div class="composer-footer">
+          <div class="presets" aria-label="Sample requests">
+            <button type="button" class="chip" data-text="Need a venue for 65 people with a projector on Monday morning">
+              65 ppl · Projector · Mon AM
+            </button>
+            <button type="button" class="chip" data-text="Student booking General Computer Lab with computers for 40 people on Monday morning">
+              Student · Computer Lab · 40 ppl
+            </button>
+            <button type="button" class="chip" data-text="Lecturer needs Executive Meeting Room for 15 people with video conferencing on Tuesday afternoon">
+              Lecturer · Exec Meeting Room
+            </button>
+            <button type="button" class="chip" data-text="Student wants Senate Boardroom for 20 people on Monday morning">
+              Access Denied
+            </button>
+            <button type="button" class="chip" data-text="Book a hall for 600 people on Monday morning">
+              Over Capacity
+            </button>
+          </div>
+          <div class="form-actions">
+            <button id="clearBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+            <button id="runBtn" class="btn btn-primary" type="submit">Allocate Venue</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Distilled 8-Stage Pipeline Rail -->
+      <div class="pipeline-rail" aria-label="Reasoning pipeline stages">
+        <ol id="pipelineSteps" class="pipeline-steps">
+          <li class="step" data-stage="1"><span class="step-dot"></span><span>Input</span></li>
+          <li class="step" data-stage="2"><span class="step-dot"></span><span>NLP</span></li>
+          <li class="step" data-stage="3"><span class="step-dot"></span><span>Intent</span></li>
+          <li class="step" data-stage="4"><span class="step-dot"></span><span>Extract</span></li>
+          <li class="step" data-stage="5"><span class="step-dot"></span><span>Decision</span></li>
+          <li class="step" data-stage="6"><span class="step-dot"></span><span>Plan</span></li>
+          <li class="step" data-stage="7"><span class="step-dot"></span><span>Select</span></li>
+          <li class="step" data-stage="8"><span class="step-dot"></span><span>Explain</span></li>
+        </ol>
+        <span id="pipelineSummaryTag" class="tag tag-neutral">Ready</span>
+      </div>
+    </section>
+
+    <!-- Results Area -->
+    <div id="resultsArea" class="results-area hidden">
+      <!-- Band 1: Recommended Venue & Plan Comparison -->
+      <section class="surface" aria-labelledby="plansHeading">
+        <div class="section-head">
+          <h2 id="plansHeading">Recommended Allocation &amp; Plan Comparison</h2>
+          <span id="planCountTag" class="tag tag-neutral">0 plans</span>
+        </div>
+
+        <div id="noPlanBanner" class="alert alert-error hidden"></div>
+
+        <div id="planCardsGrid" class="plan-grid"></div>
+
+        <div id="comparisonTableWrap" class="comparison-wrap hidden">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr id="comparisonHead"></tr>
+              </thead>
+              <tbody id="comparisonBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Campus Navigation (Navee) -->
+      <section id="campusNavSection" class="surface hidden" aria-labelledby="naveeHeading">
+        <div class="section-head">
+          <div>
+            <h2 id="naveeHeading">Campus Navigation &middot; Navee</h2>
+            <p id="naveeRouteLabel" class="navee-route-label"></p>
+          </div>
+          <div class="navee-actions">
+            <div id="naveePlanSwitcher" class="navee-switcher" role="group" aria-label="Select plan on map"></div>
+            <a id="naveeExternalLink" class="btn btn-outline btn-sm" href="https://navee.hifaisal.com/" target="_blank" rel="noopener noreferrer">
+              Open in Navee
+            </a>
+          </div>
+        </div>
+        <div class="navee-frame-wrap">
+          <iframe
+            id="naveeFrame"
+            class="navee-frame"
+            title="Navee Indoor Campus Map"
+            src="about:blank"
+            loading="lazy"
+            allow="geolocation"
+          ></iframe>
+        </div>
+      </section>
+
+      <!-- Band 2: Explanation + Extracted Understanding -->
+      <div class="split-2">
+        <section class="surface" aria-labelledby="explainHeading">
+          <div class="section-head">
+            <h2 id="explainHeading">Explainable Reasoning</h2>
+          </div>
+          <div id="explanationContent" class="explanation-content"></div>
+        </section>
+
+        <section class="surface" aria-labelledby="nlpHeading">
+          <div class="section-head">
+            <h2 id="nlpHeading">Extracted Request &amp; Checks</h2>
+            <div class="tag-group">
+              <span id="intentBadge" class="tag tag-brand">intent</span>
+              <span id="decisionBadge" class="tag tag-ok">valid</span>
+            </div>
+          </div>
+          <dl id="extractedGrid" class="dl-list"></dl>
+          <div id="kbMatchBlock" class="kb-match-block"></div>
+          <details class="internals-toggle">
+            <summary>Show Prolog tokens &amp; goal state</summary>
+            <div class="internals-body">
+              <div>
+                <span class="sub-label">Tokens</span>
+                <div id="tokensList" class="token-pills"></div>
+              </div>
+              <div id="goalBlock"></div>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <!-- Band 3: Failure & Recovery Simulator -->
+      <section class="surface" aria-labelledby="recoveryHeading">
+        <div class="section-head">
+          <h2 id="recoveryHeading">Failure &amp; Recovery Simulation</h2>
+          <span id="recoveryOutcomeTag" class="tag tag-neutral">No faults</span>
+        </div>
+        <div class="fault-bar">
+          <div class="fault-presets">
+            <button type="button" class="btn btn-sm btn-outline fault-preset-btn" data-fault="none">
+              Reset (No Faults)
+            </button>
+            <button type="button" class="btn btn-sm btn-outline fault-preset-btn" data-fault="slot_taken">
+              F1: Plan A Slot Taken
+            </button>
+            <button type="button" class="btn btn-sm btn-outline fault-preset-btn" data-fault="equip_fault">
+              F2: Projector Faulty (A &amp; B)
+            </button>
+          </div>
+          <div class="custom-fault-row">
+            <select id="faultVenueSelect" aria-label="Target venue for fault"></select>
+            <select id="faultActionSelect" aria-label="Failing action step">
+              <option value="check_availability">check_availability</option>
+              <option value="assign_equipment">assign_equipment</option>
+              <option value="reserve_venue">reserve_venue</option>
+              <option value="check_access">check_access</option>
+            </select>
+            <input
+              id="faultReasonInput"
+              type="text"
+              aria-label="Fault reason"
+              placeholder="Reason"
+              value="Slot taken by another booking"
+            />
+            <button id="simulateFaultBtn" class="btn btn-sm btn-primary" type="button">Simulate Fault</button>
+          </div>
+        </div>
+        <div id="recoveryLog" class="recovery-log"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Management &amp; Science University &middot; CAI20103 Intelligent Systems
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

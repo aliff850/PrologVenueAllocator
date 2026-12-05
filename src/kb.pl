@@ -16,41 +16,41 @@
 % -----------------------------------------------------------------------------
 
 venue(chancellor_hall,
-      'Chancellor Hall',
-      [['chancellor', 'hall'], ['auditorium']],
-      'Block A, Level 1',
+      'Chancellor\'s Hall',
+      [['chancellor', 'hall'], ['chancellors', 'hall'], ['auditorium']],
+      'Science Tower, Level 3',
       public,
       500,
       [projector, pa_system, stage, wifi, wheelchair_accessible]).
 
 venue(lecture_theatre_1,
-      'Lecture Theatre 1',
-      [['lecture', 'theatre', '1'], ['lt1']],
-      'Block B, Level 2',
+      'Theatre 1 (Lecture Theatre 1)',
+      [['lecture', 'theatre', '1'], ['theatre', '1'], ['lt1']],
+      'Management Tower, Level 3',
       student,
       120,
       [projector, whiteboard, microphone, wifi]).
 
 venue(computer_lab_a,
-      'Computer Lab A',
-      [['computer', 'lab', 'a'], ['lab', 'a']],
-      'Block C, Level 3',
+      'General Computer Lab (S06)',
+      [['computer', 'lab', 'a'], ['general', 'computer', 'lab'], ['computer', 'lab'], ['lab', 'a']],
+      'Science Tower, Level 6',
       student,
       45,
       [pcs, projector, whiteboard, wifi]).
 
 venue(senate_boardroom,
-      'Senate Boardroom',
-      [['senate', 'boardroom'], ['boardroom']],
-      'Admin Block, Level 5',
+      'Executive Meeting Room (M15)',
+      [['senate', 'boardroom'], ['boardroom'], ['executive', 'meeting', 'room'], ['meeting', 'room']],
+      'Management Tower, Level 15',
       lecturer_only,
-      30,
+      36,
       [video_conferencing, projector, wifi]).
 
 venue(seminar_room_2,
-      'Seminar Room 2',
-      [['seminar', 'room', '2'], ['sr2']],
-      'Block B, Level 4',
+      'Seminar / Classroom (M08)',
+      [['seminar', 'room', '2'], ['seminar', 'classroom'], ['sr2']],
+      'Management Tower, Level 8',
       student,
       70,
       [projector, whiteboard, wifi]).
@@ -195,3 +195,18 @@ headcount_unit(attendees).
 headcount_unit(participants).
 headcount_unit(guests).
 headcount_unit(seats).
+
+
+% -----------------------------------------------------------------------------
+% 5. Navee Campus Map Coordinates (University Square start -> Venue target)
+% navee_origin(FloorId, X, Y, Label)
+% venue_navee(VenueId, FloorId, X, Y, Label)
+% -----------------------------------------------------------------------------
+
+navee_origin('Floor_02', 225, 75, 'University Square').
+
+venue_navee(chancellor_hall,   'Floor_03', 273.24,  63.19, 'Chancellor\'s Hall').
+venue_navee(lecture_theatre_1, 'Floor_03',   9.14, 149.09, 'Theatre 1').
+venue_navee(computer_lab_a,    'Floor_06', 288.39, 125.18, 'General Computer Lab').
+venue_navee(senate_boardroom,  'Floor_15',  42.10, 145.06, 'Meeting Room (36 pax)').
+venue_navee(seminar_room_2,    'Floor_08',  10.11, 148.15, 'Seminar / Classroom').
