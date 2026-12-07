@@ -29,13 +29,13 @@ flowchart LR
 - **Information Extraction:** Order-independent DCG & pattern extraction for venue, open-ended event name, numeric capacity, role, equipment, and time slot—with no predefined sentences required.
 - **Critical Evaluation & Guardrails:** Cleanly classifies greetings (`greeting`), empty/spam characters (`invalid_input`), and unrelated messages (`out_of_domain`) without crashing or triggering false bookings.
 
-### 2. Automated Planning (`src/planner.pl`, `src/kb.pl`) — *Placeholder*
+### 2. Automated Planning (`src/planner.pl`, `src/kb.pl`) — *Implemented*
 - **Goal Definition:** Defines the target allocation state (venue reserved, equipment assigned, constraints met).
 - **Action Modelling:** Models domain actions with preconditions, effects, cost, and setup time (e.g., check availability, reserve venue, assign equipment, arrange layout).
 - **Plan Generation:** Produces multiple valid candidate plans across available MSU venues.
 - **Plan Comparison:** Evaluates and ranks candidate plans based on capacity fit, equipment match, setup effort, and user preferences.
 
-### 3. Explainable Planning (`src/explainer.pl`) — *Placeholder*
+### 3. Explainable Planning (`src/explainer.pl`) — *Implemented*
 - **Why Selected Over Others:** Explains why the winning plan outperformed alternative or rejected plans.
 - **Assumptions Used:** Clearly states any defaults applied when user input omitted details (e.g., default duration or standard seating).
 - **Constraints Considered:** Lists hard constraints satisfied (capacity, availability, accessibility) and soft preferences weighed.
